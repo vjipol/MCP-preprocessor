@@ -395,3 +395,32 @@ HRESULT 0x80041002), поэтому используется `[wmiclass]` (Syste
    остался в `.compressor/cache/`, но недостижим: его ключ содержал `v=1.0.0`,
    а текущий fingerprint — `v=1.1.0`. Чистка старых файлов не выполнялась
    (они безвредны и не переиспользуются).
+
+## Восстановление после гибели диска (29.11.2026)
+
+Диск с проектными файлами удалён. Проект восстановлен из слепков сессий
+ZCode (I:/UNI/_restore: db.sqlite + manifest + снапшоты Write/Edit/Read;
+для каждого файла взято последнее свидетельство — readFileState после
+последней Edit-правки):
+
+- код, тесты, ТЗ, TEST_LEDGER — финальные состояния на 06.10.2026 10:25
+  (включая правки сессии-исправителя дефектов: chunking._hard_split,
+  кэш-хит compress(), _kill_pid, model_mismatch, TokenCounter-кэш,
+  requirements mcp>=2.0, start_server.ps1 из конфига);
+- юнит-тесты: **141 passed, 7 deselected** (`pytest -m "not live"`);
+- tests/data/service_logs.json — перегенерирован детерминированно
+  (2013135 байт, 6441 запись — совпадает с оригиналом);
+- книги Gutenberg — не восстановлены (gutenberg.org лежал на обслуживании);
+  докачать: `python -X utf8 scripts/fetch_datasets.py` (pride 738046 байт,
+  alice 151191, frankenstein 421633);
+- модель Bonsai-8B-Q1_0.gguf (1158654496 байт) — заново с
+  huggingface.co/prism-ml/Bonsai-8B-gguf; llama.cpp — официальный релиз
+  b10683 (llama-b10683-bin-win-cuda-13.3-x64 + cudart 13.3, размер cudart
+  совпал с API-листингом из сессии 04.10);
+- смоук 29.11: ensure_server → started_gpu/health ok/model_matches=true,
+  /tokenize 11 токенов, chat OK, shutdown OK (llama-server 0.3.0-dev
+  build 10683 c9ca51c1f — официальный, вместо форка 0.2.0-dev d8f26ee);
+- не восстановлено (артефакты прогонов): tests/capability/*_results*.json,
+  summary.json, capability_results.md, mcp_tools_snapshot_after_rename.json,
+  scenario_catalog.md, live_tests_fix.log, live_tests_v11.log —
+  перегенерируются прогонами соответствующих скриптов.
