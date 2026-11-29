@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "I:\!Дмитрий_Архив\OpenCode\MCP-preprocessor\scripts\compress_books.py", line 16, in <module>
+    from bonsai_compressor.compressor import Compressor
+ModuleNotFoundError: No module named 'bonsai_compressor'
+EXIT_CODE=1

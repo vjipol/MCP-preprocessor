@@ -1,0 +1,19 @@
+# Нормализация переводов строк: код и конфиги — LF, чтобы diff не «дрожал».
+* text=auto eol=lf
+
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+
+# Документация
+*.md text diff=markdown
+*.txt text
+
+# Не считать бинарные файлы текстовыми (модель и вендоренные runtime-библиотеки
+# в репозиторий не попадают — см. .gitignore — но правило остаётся на случай
+# локальной сборки с ними внутри).
+*.gguf binary
+*.dll binary
+*.exe binary
+*.dylib binary
+*.so binary

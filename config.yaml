@@ -1,0 +1,66 @@
+# Bonsai Context Compressor — конфигурация MVP
+# Все значения можно переопределить переменными окружения BCC_* (см. config.py)
+#
+# Пути относительные и раскрываются от корня репозитория, поэтому папку проекта
+# можно переносить/клонировать на любой диск. Абсолютный путь (например из
+# BCC_MODEL_PATH) используется как есть.
+
+server:
+  base_url: "http://127.0.0.1:8080"   # только localhost (ТЗ п.22)
+  request_timeout_sec: 900
+  retries: 3
+  retry_backoff_sec: 2.0
+
+model:
+  name: "Bonsai-8B-Q1_0"
+  context: 32768
+
+chunking:
+  target_chunk_tokens: 16000
+  overlap_tokens: 400
+
+compression:
+  chunk_residue_target_tokens: 1200   # ориентир для модели
+  chunk_residue_max_tokens: 1800      # жёсткий max_tokens генерации на чанк
+  final_residue_target_tokens: 3000   # цель итогового residue
+  final_residue_max_tokens: 4200      # жёсткий max_tokens генерации финала
+  final_residue_soft_limit: 4000      # превышение фиксируется в metadata
+  # temperature нельзя ставить 0.0: Bonsai-8B Q1_0 при t=0 на длинной генерации
+  # входит в цикл повтора (degen-метрика 1.7-8.5). Валидировано на живом сервере.
+  temperature: 0.3
+  top_p: 0.9
+  repeat_penalty: 1.15
+  min_input_tokens: 2000              # меньше — не звать модель (skipped_reason)
+
+tokenization:
+  chars_per_token_fallback: 4.0       # fallback-оценка, если /tokenize недоступен
+  token_cache_size: 4096              # размер LRU-кэша точной токенизации
+
+paths:
+  state_dir: ".compressor"            # checkpoints / cache / logs
+
+logging:
+  runs_log: "runs.jsonl"              # внутри state_dir
+
+# Авто-запуск llama-server: MCP сам поднимает модель, если она не запущена.
+# Все значения переопределяются переменными окружения BCC_* (см. README).
+server_launch:
+  auto_start: true                          # BCC_AUTO_START=0 — не запускать автоматически
+  llama_bin: "vendor/llama.cpp/bin/cuda/llama-server.exe"   # BCC_LLAMA_BIN
+  model_path: "models/Bonsai-8B/Bonsai-8B-Q1_0.gguf"        # BCC_MODEL_PATH
+  port: 8080                                # BCC_PORT
+  ctx: 32768                                # BCC_CTX
+  gpu_layers: 99                            # BCC_NGL
+  startup_timeout_sec: 180                  # BCC_STARTUP_TIMEOUT_SEC
+  health_poll_sec: 1.0                      # BCC_HEALTH_POLL_SEC
+  # Один авто-ретрай в RAM (-ngl 0) при падении GPU-старта по факту (лог/exit-код).
+  # Проба свободной VRAM (nvidia-smi) не используется — NVML в окружении MCP
+  # не инициализируется, поэтому решения по on_low_vram/vram_margin_mb нет.
+  allow_ram_fallback: true                  # BCC_ALLOW_RAM_FALLBACK
+  keep_alive_on_exit: true                  # BCC_KEEP_ALIVE_ON_EXIT=false — гасить свой сервер при выходе MCP
+  detach_from_job: "auto"                   # auto|always|never (BCC_DETACH_FROM_JOB) — выживание llama-server
+                                            # при закрытии MCP-сессии (Job Object клиента MCP SDK, Windows);
+                                            # запуск всегда скрытый (ShowWindow=0 / CREATE_NO_WINDOW)
+  extra_args: ["-fa", "on", "--no-cache-prompt", "--temp", "0.5", "--top-p", "0.85",
+               "--top-k", "20", "--min-p", "0", "--reasoning-budget", "0",
+               "--reasoning-format", "none"]

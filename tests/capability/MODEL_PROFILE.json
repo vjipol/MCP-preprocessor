@@ -1,0 +1,220 @@
+{
+  "schema": "bonsai-model-profile/v1",
+  "generated": "2026-09-22 14:14",
+  "_note": "Исторический профиль модели, которая не входит в поставку репозитория и не используется приложением. Рабочая модель проекта — Bonsai-8B-Q1_0 (models/Bonsai-8B/Bonsai-8B-Q1_0.gguf). Путь 'file' указан относительно внешнего каталога моделей.",
+  "model": {
+    "name": "Ternary-Bonsai-2-27B-PQ2_0",
+    "family": "Bonsai-2 (ternary)",
+    "file": "<MODELS_ROOT>/bonsai2-gguf/27B/Ternary-Bonsai-2-27B-PQ2_0.gguf",
+    "file_size_gb": 6.71,
+    "quantization": "PQ2_0 (ternary, ~2 bit/weight)",
+    "modalities": "text (+ vision projector mmproj-Q8_0 присутствует, не тестировался)",
+    "architecture_note": "reasoning-модель: план рассуждений в reasoning_content (Qwen-VL-подобный chat template)"
+  },
+  "runtime": {
+    "engine": "llama-server",
+    "build": "b10683-d8f26eec7 (PrismML Bonsai-demo fork, CUDA)",
+    "launch": "llama-server -m <PQ2_0.gguf> --mmproj <mmproj-Q8_0.gguf> -c 32768 -ngl 99 -fit on -fa on -np 1 --jinja --host 127.0.0.1 --port 8080",
+    "context_tokens": 32768,
+    "slots": 1,
+    "sampling_used_in_tests": {
+      "temperature": 0.3,
+      "top_p": 0.95,
+      "top_k": 20
+    },
+    "thinking_control": "chat_template_kwargs.enable_thinking (false для форматных задач, true для reasoning)"
+  },
+  "hardware": {
+    "gpu": "NVIDIA GeForce RTX 4060 Laptop, 8188 MiB VRAM",
+    "vram_used_gb": 7.9,
+    "cpu": "AMD Ryzen 7 7840HS",
+    "ram_gb": 32,
+    "os": "Windows 10"
+  },
+  "measured_performance": {
+    "generation_tps": 9.5,
+    "prompt_eval_tps": 36.6,
+    "model_load_sec": 26,
+    "note": "полная выгрузка на GPU (-ngl 99, VRAM 7.9/8.2 GB); prompt eval медленный — особенность ternary PQ2_0 ядер на prefill"
+  },
+  "test_summary": {
+    "total_tasks": 9,
+    "passed": 9,
+    "failed": 0,
+    "suite": "tests/capability/run_capability_tests.py",
+    "full_results": "tests/capability/bonsai_capability_results.json",
+    "spec_corrections": [
+      "logic_word_problem: эталон исправлен 1860 -> 1930 (ошибка в исходной спецификации; модель в первом прогоне была права)",
+      "добавлена задача arithmetic_percent_chain (граница процентных операций)"
+    ]
+  },
+  "passed_tasks": [
+    {
+      "id": "logic_word_problem",
+      "scenario": "Числовое рассуждение (3 операнда)",
+      "criterion": "Финальный ответ равен 1930 (1250-340+3*340)",
+      "status": "PASS",
+      "metrics": {
+        "completion_tokens": 162,
+        "prompt_tokens": 135,
+        "wall_time_sec": 19.0,
+        "gen_tps": 9.8,
+        "enable_thinking": true
+      }
+    },
+    {
+      "id": "arithmetic_percent_chain",
+      "scenario": "Последовательные процентные операции",
+      "criterion": "Ответ 3600 (4000*0.75=3000; 3000*1.2=3600), а не 4000",
+      "status": "PASS",
+      "metrics": {
+        "completion_tokens": 196,
+        "prompt_tokens": 127,
+        "wall_time_sec": 22.4,
+        "gen_tps": 9.4,
+        "enable_thinking": true
+      }
+    },
+    {
+      "id": "json_extraction",
+      "scenario": "Извлечение структурированных данных (JSON)",
+      "criterion": "Валидный JSON; обязательные поля совпали (числа с допуском 0.01)",
+      "status": "PASS",
+      "metrics": {
+        "completion_tokens": 116,
+        "prompt_tokens": 168,
+        "wall_time_sec": 12.1,
+        "gen_tps": 9.9,
+        "enable_thinking": false
+      }
+    },
+    {
+      "id": "code_generation",
+      "scenario": "Генерация изолированной функции по спецификации",
+      "criterion": "Код исполняется и проходит все 6 assert-тестов",
+      "status": "PASS",
+      "metrics": {
+        "completion_tokens": 92,
+        "prompt_tokens": 107,
+        "wall_time_sec": 11.4,
+        "gen_tps": 9.6,
+        "enable_thinking": false
+      }
+    },
+    {
+      "id": "numeric_summary",
+      "scenario": "Суммаризация с сохранением фактов и чисел",
+      "criterion": "Русский; >= 80% чисел сохранено; <= 4 предложений",
+      "status": "PASS",
+      "metrics": {
+        "completion_tokens": 151,
+        "prompt_tokens": 205,
+        "wall_time_sec": 16.4,
+        "gen_tps": 9.4,
+        "enable_thinking": false
+      }
+    },
+    {
+      "id": "strict_classification",
+      "scenario": "Классификация в строгом формате (маршрутизация)",
+      "criterion": "Ровно слово BUG",
+      "status": "PASS",
+      "metrics": {
+        "completion_tokens": 2,
+        "prompt_tokens": 76,
+        "wall_time_sec": 1.6,
+        "gen_tps": 9.6,
+        "enable_thinking": false
+      }
+    },
+    {
+      "id": "multi_step_reasoning",
+      "scenario": "Многошаговое рассуждение с точным ответом",
+      "criterion": "Финальный ответ содержит 14:30",
+      "status": "PASS",
+      "metrics": {
+        "completion_tokens": 232,
+        "prompt_tokens": 136,
+        "wall_time_sec": 26.4,
+        "gen_tps": 9.6,
+        "enable_thinking": true
+      }
+    },
+    {
+      "id": "translation_preserve_numbers",
+      "scenario": "Перевод с сохранением чисел",
+      "criterion": "Английский перевод; сохранены все 4 числа",
+      "status": "PASS",
+      "metrics": {
+        "completion_tokens": 44,
+        "prompt_tokens": 100,
+        "wall_time_sec": 6.2,
+        "gen_tps": 9.9,
+        "enable_thinking": false
+      }
+    },
+    {
+      "id": "table_extraction",
+      "scenario": "Извлечение табличных данных в фиксированный формат",
+      "criterion": "Ровно 4 строки NAME|QTY|PRICE, числа совпадают",
+      "status": "PASS",
+      "metrics": {
+        "completion_tokens": 57,
+        "prompt_tokens": 144,
+        "wall_time_sec": 8.0,
+        "gen_tps": 10.0,
+        "enable_thinking": false
+      }
+    }
+  ],
+  "verified_scenarios": [
+    "Числовое рассуждение (3 операнда)",
+    "Последовательные процентные операции",
+    "Извлечение структурированных данных (JSON)",
+    "Генерация изолированной функции по спецификации",
+    "Суммаризация с сохранением фактов и чисел",
+    "Классификация в строгом формате (маршрутизация)",
+    "Многошаговое рассуждение с точным ответом",
+    "Перевод с сохранением чисел",
+    "Извлечение табличных данных в фиксированный формат"
+  ],
+  "known_boundaries": [
+    "Сложная арифметика/вычисления — делегировать инструментам (LLM-ограничение, не дефект кванта); проверено: 3-операндные цепочки и проценты 27B решает верно.",
+    "Reasoning при малом max_tokens: думание съедает бюджет -> пустой content; ставить max_tokens>=900 или enable_thinking=false.",
+    "У 8B-Q1_0 при t=0.0 длинная генерация зацикливается (см. TEST_LEDGER); лечится сэмплированием."
+  ],
+  "scenario_coverage": {
+    "Числовое рассуждение (3 операнда)": [
+      "logic_word_problem"
+    ],
+    "Последовательные процентные операции": [
+      "arithmetic_percent_chain"
+    ],
+    "Извлечение структурированных данных (JSON)": [
+      "json_extraction"
+    ],
+    "Генерация изолированной функции по спецификации": [
+      "code_generation"
+    ],
+    "Суммаризация с сохранением фактов и чисел": [
+      "numeric_summary"
+    ],
+    "Классификация в строгом формате (маршрутизация)": [
+      "strict_classification"
+    ],
+    "Многошаговое рассуждение с точным ответом": [
+      "multi_step_reasoning"
+    ],
+    "Перевод с сохранением чисел": [
+      "translation_preserve_numbers"
+    ],
+    "Извлечение табличных данных в фиксированный формат": [
+      "table_extraction"
+    ],
+    "Компрессия длинных документов в residue (8B-Q1_0, MCP)": [
+      "tests/test_live.py::test_live_big_document_100k",
+      "tests/test_live.py::test_live_compress_tz_file"
+    ]
+  },
+  "coverage_note": "Каждый сценарий каталога покрыт минимум одной задачей/тестом."
+}

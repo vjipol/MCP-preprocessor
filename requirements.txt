@@ -1,0 +1,5 @@
+requests>=2.31
+PyYAML>=6.0
+# server.py импортирует mcp.server.mcpserver.MCPServer — класс существует
+# только в ветке 2.x (в окружении разработки mcp 2.2.0).
+mcp>=2.0

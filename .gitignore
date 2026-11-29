@@ -1,0 +1,54 @@
+# --- Секреты и локальные настройки -------------------------------------------
+.env
+.env.*
+!.env.example
+
+# --- Модели (крупные файлы, GitHub не принимает файлы >100 МБ) ----------------
+# Модель лежит в каталоге физически, но в репозиторий не коммитится.
+# Восстановление: scripts/fetch_models.py --model-src <путь к .gguf>
+models/**/*.gguf
+models/**/*.ggml
+*.gguf
+*.ggml
+
+# --- Вендоренные бинарники llama.cpp (те же ограничения GitHub) --------------
+vendor/llama.cpp/**/*.dll
+vendor/llama.cpp/**/*.exe
+vendor/llama.cpp/**/*.so
+vendor/llama.cpp/**/*.dylib
+
+# --- Состояние выполнения (пересоздаётся автоматически) -----------------------
+.compressor/
+.compressor_cold/
+*.launch.cmd
+
+# --- Кэши Python -------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+env/
+
+# --- Логи прогонов -----------------------------------------------------------
+# Логи пишутся в .compressor/logs/ (уже исключён выше). Файлы в корне —
+# результаты прогонов, на которые ссылается TEST_LEDGER, поэтому они в репозитории.
+*.log
+!books_compression.log
+!books_fix.log
+!live_tests.log
+!live_tests_fix.log
+!live_tests_v11.log
+
+# --- Архивы и редакторы -------------------------------------------------------
+*.zip
+*.tar
+*.tar.gz
+*.7z
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

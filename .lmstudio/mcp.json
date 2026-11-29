@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "bonsai-compression": {
+      "command": "python",
+      "args": ["-X", "utf8", "scripts/run_mcp_server.py"],
+      "cwd": "."
+    }
+  }
+}
